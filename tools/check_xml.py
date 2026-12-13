@@ -94,8 +94,8 @@ def check(path):
         if not re.fullmatch(r"[0-9a-f]{64}", g("sha256")):
             problems.append("sha256 must be 64 lowercase hex characters")
         tp = u.find("targetplatform")
-        if tp is not None and (tp.get("name") != "joomla" or not re.fullmatch(r"\(5\|6\)\\\.\[0-9\]\+", tp.get("version", ""))):
-            problems.append("targetplatform must be joomla (5|6)\\.[0-9]+")
+        if tp is not None and (tp.get("name") != "joomla" or not re.fullmatch(r"\((5\|6|6\|7)\)\\\.\[0-9\]\+", tp.get("version", ""))):
+            problems.append("targetplatform must be joomla (5|6)\\.[0-9]+ or (6|7)\\.[0-9]+ (Joomla 6 and 7 only)")
         if not re.fullmatch(r"\d+\.\d+", g("php_minimum")):
             problems.append("bad <php_minimum>")
         if u.find("changelogurl") is not None and g("changelogurl") != CHANGELOG_URL % slug:
