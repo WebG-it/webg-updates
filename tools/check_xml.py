@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Checks the update XML files of this repository (run by tools/release.py and by the tests; run it by hand before a push).
 
-  python -I tools/check_xml.py            checks webgpay.xml and webgautomations.xml
+  python -I tools/check_xml.py            checks webgpay.xml, webgautomations.xml and webglicense-manager.xml
   python -I tools/check_xml.py file.xml   checks that one
 
 What it checks, per <update>: the fields Joomla needs, a download address on https://updates.webg.it/<product>/<version>.zip that
@@ -15,7 +15,8 @@ import sys
 import xml.etree.ElementTree as ET
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-PRODUCTS = {"webgpay": "pkg_webgpay", "webgautomations": "pkg_webgautomations"}
+PRODUCTS = {"webgpay": "pkg_webgpay", "webgautomations": "pkg_webgautomations", "webglicense-manager": "pkg_webglicense_manager"}
+ONLY_J6 = ("webglicense-manager",)                  # Joomla 6 and later only: targetplatform 6.x is accepted
 HOST = "https://updates.webg.it/"
 SECRETISH = re.compile(r"(ghp_|github_pat_|wgk_[A-Za-z0-9_-]{20,}|key=|token|secret|password|api[_-]?key)", re.I)
 REQUIRED = ["name", "description", "element", "type", "client", "version", "downloads", "sha256", "targetplatform", "php_minimum"]
@@ -94,7 +95,8 @@ def check(path):
         if not re.fullmatch(r"[0-9a-f]{64}", g("sha256")):
             problems.append("sha256 must be 64 lowercase hex characters")
         tp = u.find("targetplatform")
-        if tp is not None and (tp.get("name") != "joomla" or not re.fullmatch(r"\((5\|6|6\|7)\)\\\.\[0-9\]\+", tp.get("version", ""))):
+        j6 = slug in ONLY_J6 and tp is not None and tp.get("version") == r"6\.[0-9]+"
+        if tp is not None and (tp.get("name") != "joomla" or not (j6 or re.fullmatch(r"\((5\|6|6\|7)\)\\\.\[0-9\]\+", tp.get("version", "")))):
             problems.append("targetplatform must be joomla (5|6)\\.[0-9]+ or (6|7)\\.[0-9]+ (Joomla 6 and 7 only)")
         if not re.fullmatch(r"\d+\.\d+", g("php_minimum")):
             problems.append("bad <php_minimum>")
@@ -105,7 +107,7 @@ def check(path):
     m = SECRETISH.search(body)
     if m:
         problems.append("looks like a secret or a key in the data: %r" % m.group(0))
-    if re.search(r"raw\.githubusercontent\.com/WebG-it/(webgpay|webgautomations)/", body) or "api.github.com" in body:
+    if re.search(r"raw\.githubusercontent\.com/WebG-it/(webgpay|webgautomations|webg-license)/", body) or "api.github.com" in body:
         problems.append("a download address on a private repository")
     return ["%s: %s" % (os.path.basename(path), p) for p in problems]
 

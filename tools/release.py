@@ -8,7 +8,7 @@ What it does, in this order (it stops at the first problem, and the XML is touch
   1. checks the zip: the package manifest inside says the same version as the file name, declares THE update server of this channel
      and <dlid prefix="key=">, and nothing in the zip looks like a token or a key;
   2. checks that the version is newer than the one in <product>.xml and that the Release does not exist yet (a Release is never overwritten);
-  3. `gh release create v<version> <zip>` on the PRIVATE repo of the product (the gh of the PC: its token can write releases);
+  3. `gh release create v<version> <zip>` (manager-v<version> for webglicense-manager) on the PRIVATE repo of the product (the gh of the PC: its token can write releases);
   4. downloads the asset back and compares its sha256 with the local zip;
   5. rewrites version, download address and sha256 in <product>.xml (and adds its <changelogurl>), writes <product>-changelog.xml from the CHANGELOG.md of the
      product (only the "In breve" paragraph of each version, in the format Joomla reads: <changelogs><changelog>), runs check_xml.py, commits (git add + commit in THIS repo);
@@ -34,6 +34,9 @@ import check_xml  # noqa: E402
 PRODUCTS = {
     "webgpay": {"name": "WebG Pay", "repo": "WebG-it/webgpay", "element": "pkg_webgpay"},
     "webgautomations": {"name": "WebG Automations", "repo": "WebG-it/webgautomations", "element": "pkg_webgautomations"},
+    # the licence manager: its own tags (the repository also holds the library and the Pay plugin) and its update server on updates.webg.it (the Worker copies the XML of this repository)
+    "webglicense-manager": {"name": "WebG License manager", "repo": "WebG-it/webg-license", "element": "pkg_webglicense_manager", "tag": "manager-v",
+                            "channel": "https://updates.webg.it/xml/webglicense-manager.xml"},
 }
 CHANNEL = "https://raw.githubusercontent.com/WebG-it/webg-updates/main/%s.xml"
 CHANGELOG_URL = "https://raw.githubusercontent.com/WebG-it/webg-updates/main/%s-changelog.xml"   # public, read by Joomla with no key, next to <product>.xml
@@ -87,8 +90,9 @@ def check_zip(path, slug, free=False, changelog=False):
     mv = re.search(r"<version>([^<]+)</version>", manifest)
     if not mv or mv.group(1).strip() != version:
         die("the manifest says version %s, the file name says %s" % (mv.group(1) if mv else "none", version))
-    if CHANNEL % slug not in manifest:
-        die("the manifest does not declare the update server " + CHANNEL % slug)
+    channel = p.get("channel", CHANNEL % slug)
+    if channel not in manifest:
+        die("the manifest does not declare the update server " + channel)
     if changelog and "<changelogurl>%s</changelogurl>" % (CHANGELOG_URL % slug) not in manifest:
         die("the manifest does not declare <changelogurl>%s</changelogurl>: Joomla would show no changelog" % (CHANGELOG_URL % slug))
     if not free and not re.search(r'<dlid\s+prefix="key="\s+suffix=""\s*/>', manifest):
@@ -178,7 +182,7 @@ def main(argv=None):
     cur = current_version(xml_path)
     if vtuple(version) <= vtuple(cur):
         die("version %s is not newer than the one published in %s.xml (%s)" % (version, slug, cur))
-    tag = "v" + version
+    tag = p.get("tag", "v") + version
     if gh("release", "view", tag, "--repo", p["repo"], check=False).returncode == 0:
         die("the Release %s already exists on %s: a Release is never overwritten" % (tag, p["repo"]))
     print("OK   zip %s  version %s  sha256 %s" % (os.path.basename(a.zip), version, sha))

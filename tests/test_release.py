@@ -202,6 +202,22 @@ class T(unittest.TestCase):
         self.assertIn("not the one uploaded", r.stdout)
         self.assertEqual(self.xml(), before)
 
+    def test_manager_release_has_its_own_tag_and_channel(self):
+        fp = os.path.join(self.xmls, "webglicense-manager.xml")
+        shutil.copy(os.path.join(ROOT, "webglicense-manager.xml"), fp)
+        z = os.path.join(self.td, "pkg_webglicense_manager-9.9.9.zip")
+        with zipfile.ZipFile(z, "w") as f:
+            f.writestr("pkg_webglicense_manager.xml", GOOD % {"v": "9.9.9", "server": "https://updates.webg.it/xml/webglicense-manager.xml", "dlid": DLID, "cl": ""})
+        r = subprocess.run([sys.executable, "-I", os.path.join(ROOT, "tools", "release.py"), "--product", "webglicense-manager", "--zip", z, "--xml-dir", self.xmls],
+                           capture_output=True, text=True, env=self.env)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("Release manager-v9.9.9 created on WebG-it/webg-license", r.stdout)
+        with open(fp, encoding="utf-8") as f:
+            x = f.read()
+        self.assertIn("<version>9.9.9</version>", x)
+        self.assertIn("https://updates.webg.it/webglicense-manager/9.9.9.zip", x)
+        self.assertEqual(check_xml.check(fp), [])
+
     def test_checker_catches_bad_files(self):
         def chk(text, name="webgpay.xml"):
             p = os.path.join(self.td, name)

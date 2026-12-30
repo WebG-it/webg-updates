@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Update server of the paid package WebG License manager. Written by tools/release.py at every release: do not edit the version, the sha256 or the
+     address by hand. Sites read it from https://updates.webg.it/xml/webglicense-manager.xml (the distributor copies this file). The download needs a key (see docs/CANALE.md).
+     Version 0.0.0 = no release published yet (a site never offers it as an update). -->
+<updates>
+    <update>
+        <name>WebG License manager</name>
+        <description>The WebG licence manager for the selling site</description>
+        <element>pkg_webglicense_manager</element>
+        <type>package</type>
+        <client>site</client>
+        <version>0.0.0</version>
+        <maintainer>Marco Galassi (WebG)</maintainer>
+        <maintainerurl>https://www.webg.it</maintainerurl>
+        <infourl title="WebG License manager">https://www.webg.it</infourl>
+        <downloads>
+            <downloadurl type="full" format="zip">https://updates.webg.it/webglicense-manager/0.0.0.zip</downloadurl>
+        </downloads>
+        <sha256>0000000000000000000000000000000000000000000000000000000000000000</sha256>
+        <tags>
+            <tag>stable</tag>
+        </tags>
+        <targetplatform name="joomla" version="6\.[0-9]+" />
+        <php_minimum>8.3</php_minimum>
+    </update>
+</updates>
