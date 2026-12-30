@@ -72,6 +72,7 @@ class T(unittest.TestCase):
             t = re.sub(r"<version>[^<]+</version>", "<version>0.0.0</version>", t, count=1)
             t = re.sub(r"(https://updates\.webg\.it/%s/)[0-9.]+(\.zip)" % slug, r"\g<1>0.0.0\g<2>", t)
             t = re.sub(r"<sha256>[^<]+</sha256>", "<sha256>" + "0" * 64 + "</sha256>", t, count=1)
+            t = re.sub(r"[ \t]*<changelogurl>[^<]*</changelogurl>\n", "", t)                          # before the first release there is no changelog line either
             with open(fp, "w", encoding="utf-8", newline="\n") as h:
                 h.write(t)
         with open(os.path.join(self.xmls, "webgautomations.xml"), encoding="utf-8") as h:
