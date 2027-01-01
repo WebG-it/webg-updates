@@ -9,14 +9,14 @@
         <element>pkg_webglicense_manager</element>
         <type>package</type>
         <client>site</client>
-        <version>2.1.6</version>
+        <version>2.1.7</version>
         <maintainer>Marco Galassi (WebG)</maintainer>
         <maintainerurl>https://www.webg.it</maintainerurl>
         <infourl title="WebG License manager">https://www.webg.it</infourl>
         <downloads>
-            <downloadurl type="full" format="zip">https://updates.webg.it/webglicense-manager/2.1.6.zip</downloadurl>
+            <downloadurl type="full" format="zip">https://updates.webg.it/webglicense-manager/2.1.7.zip</downloadurl>
         </downloads>
-        <sha256>6426cce60293e8686ca868862eb412393a0b84605245cce3ed7aee803ee6df20</sha256>
+        <sha256>4d0a83d737c0235ca6f5559a45bc9000d84ab8486a002beda079b9386d05c509</sha256>
         <tags>
             <tag>stable</tag>
         </tags>
